@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BPM → ms · reverb</title>
-<meta name="description" content="BPM в миллисекунды, длительности нот и реверб-пресеты: Tight ambience, Small room, Large room, Hall. Tap tempo и метроном.">
+<title>BPM → ms · reverb · compressor</title>
+<meta name="description" content="BPM в миллисекунды, длительности нот, реверб-пресеты и настройки компрессора от темпа.">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="canonical" href="https://zhukovin.ru/bpm/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zhukovin.ru/bpm/">
-<meta property="og:title" content="BPM → ms · reverb">
-<meta property="og:description" content="BPM в миллисекунды, длительности нот и реверб-пресеты от темпа.">
+<meta property="og:title" content="BPM → ms · reverb · compressor">
+<meta property="og:description" content="BPM в миллисекунды, длительности нот, реверб-пресеты и пресеты компрессора от темпа.">
 <meta property="og:image" content="https://zhukovin.ru/bpm/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
@@ -76,7 +76,7 @@
   .bpmwrap .lbl{font-size:12px;letter-spacing:.15em;color:var(--dim);margin-right:2px}
   body.dragging{cursor:ew-resize;user-select:none}
   .controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-left:auto}
-  .tap{font-weight:600;font-size:15px;letter-spacing:.06em;padding:10px 18px;
+  .tap{font-weight:600;font-size:15px;letter-spacing:.06em;padding:10px 16px;
     background:var(--gold-bg);border-color:var(--gold);color:var(--gold)}
   .tap.hit{background:var(--gold);color:#111}
   button.playing{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-hi)}
@@ -94,13 +94,22 @@
   .quick button{padding:5px 11px;font:500 13px/1.4 var(--mono);border-radius:8px;color:var(--dim)}
   .quick button.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold)}
   .quick .cap{font-size:11.5px;color:var(--dim2);align-self:center;margin-right:2px}
+  .tapnote{flex-basis:100%;font-size:12.5px;color:var(--dim2);margin-top:-2px}
+  .tapnote b{font-weight:600;color:var(--dim)}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;
+    padding:9px 2px;margin-right:28px;color:var(--dim);font-size:14.5px}
+  .tab:hover{color:var(--gold-hi)}
+  .tab.on{color:var(--gold);border-bottom-color:var(--gold)}
 
   /* ---------- cards ---------- */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;margin-bottom:16px}
-  .card[hidden]{display:none}
+  .card[hidden],[hidden]{display:none}
   .card h2{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:600}
   .card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
-  .hint{font-size:12.5px;color:var(--dim2);margin-left:auto}
+  .hint{font-size:12.5px;color:var(--dim2);margin-left:auto;text-align:right}
 
   /* ---------- reverb presets ---------- */
   .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -132,6 +141,47 @@
   .cell .s{font:11.5px/1.35 var(--mono);color:var(--dim2);white-space:nowrap}
   .cell:hover .p{color:var(--gold-hi)}
 
+  /* ================= compressor tab ================= */
+  #tab-comp .context{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+  #tab-comp .ctxlabel{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim2)}
+  #tab-comp .chips{display:flex;gap:6px;flex-wrap:wrap}
+  #tab-comp .chip{padding:6px 12px;border-radius:8px;font-size:14px;color:var(--dim);background:transparent;border-color:var(--line)}
+  #tab-comp .chip.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold)}
+  #tab-comp .modehint{flex-basis:100%;font-size:12.5px;color:var(--dim2);margin-top:-2px}
+  #tab-comp .tbl{grid-template-columns:62px repeat(3,1fr);gap:6px}
+  #tab-comp .tbl .rl{font-size:13.5px}
+  #tab-comp .cell{padding:8px 10px}
+  #tab-comp .cell .p{font-size:17px}
+  #tab-comp .barline{font-size:12.5px;color:var(--dim2);margin-top:12px}
+  #tab-comp .barline span{cursor:pointer;border-bottom:1px dashed transparent}
+  #tab-comp .barline span:hover{color:var(--gold-hi);border-bottom-color:var(--gold)}
+  #tab-comp .presets{grid-template-columns:repeat(3,1fr);gap:12px}
+  #tab-comp .preset{padding:12px 13px 11px;gap:8px}
+  #tab-comp .phead{display:flex;align-items:baseline;gap:8px}
+  #tab-comp .phead .nm{font-size:15px;font-weight:600;letter-spacing:.01em}
+  #tab-comp .phead .tag{font:10px/1 var(--mono);letter-spacing:.04em;color:var(--dim2);margin-left:auto;white-space:nowrap}
+  #tab-comp .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  #tab-comp .v{padding:4px 5px;margin:-4px -5px;border-radius:8px;cursor:pointer;min-width:0}
+  #tab-comp .v:hover{background:var(--gold-bg)}
+  #tab-comp .v .k{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);white-space:nowrap}
+  #tab-comp .v .p{display:block;font:600 21px/1.2 var(--mono);font-variant-numeric:tabular-nums;color:var(--gold);white-space:nowrap;letter-spacing:-.01em}
+  #tab-comp .v .p small{font-size:10.5px;font-weight:400;color:var(--dim);margin-left:2px;letter-spacing:0}
+  #tab-comp .v .n{display:block;font:11px/1.3 var(--mono);color:var(--dim2);white-space:nowrap}
+  #tab-comp .v:hover .p{color:var(--gold-hi)}
+  #tab-comp .meta{display:flex;gap:12px;flex-wrap:wrap;font:11.5px/1.4 var(--mono);color:var(--dim)}
+  #tab-comp .meta span[data-copy]{cursor:pointer;border-bottom:1px dashed transparent;white-space:nowrap}
+  #tab-comp .meta span[data-copy]:hover{color:var(--gold-hi);border-bottom-color:var(--gold)}
+  #tab-comp .why{margin:0;font-size:12px;line-height:1.4;color:var(--dim)}
+  #tab-comp .sc{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  #tab-comp .scv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-width:0;transition:.12s}
+  #tab-comp .scv:hover{border-color:var(--gold);background:var(--gold-bg)}
+  #tab-comp .scv .k{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);white-space:nowrap}
+  #tab-comp .scv .p{display:block;font:600 24px/1.15 var(--mono);font-variant-numeric:tabular-nums;color:var(--gold);white-space:nowrap;letter-spacing:-.01em}
+  #tab-comp .scv .p small{font-size:11px;font-weight:400;color:var(--dim);margin-left:2px}
+  #tab-comp .scv .n{display:block;font:11px/1.3 var(--mono);color:var(--dim2);white-space:nowrap}
+  #tab-comp .scv:hover .p{color:var(--gold-hi)}
+  #tab-comp .schint{font-size:12.5px;line-height:1.5;color:var(--dim2);margin-top:12px}
+
   .foot{font-size:12.5px;color:var(--dim2);text-align:center;margin-top:22px;line-height:1.9}
   .foot .credit{margin-top:8px;font-size:13px}
   .foot .credit a{color:var(--dim);border-bottom:1px solid var(--line)}
@@ -143,16 +193,25 @@
     overflow:hidden;text-overflow:ellipsis}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  @media(max-width:980px){
+    #tab-comp .presets{grid-template-columns:repeat(2,1fr)}
+  }
   @media(max-width:760px){
     body{padding:12px 12px calc(22px + env(safe-area-inset-bottom));font-size:15px}
     .presets{grid-template-columns:1fr 1fr;gap:10px}
-    .io select{flex:1;max-width:none}
     .bpmwrap input{font-size:42px}
     .controls{width:100%;margin-left:0}
+    .io select{flex:1;max-width:none}
     .tbl{grid-template-columns:56px repeat(3,1fr);gap:6px}
     .cell{padding:8px 8px}
     .cell .p{font-size:16px}
     .cell .s{font-size:10.5px}
+    #tab-comp .presets{grid-template-columns:1fr;gap:10px}
+    #tab-comp .sc{grid-template-columns:1fr 1fr}
+    #tab-comp .tbl{grid-template-columns:52px repeat(3,1fr);gap:5px}
+    #tab-comp .cell{padding:7px 8px}
+    #tab-comp .cell .p{font-size:15px}
+    .tab{margin-right:20px}
   }
 </style>
 </head>
@@ -184,43 +243,89 @@
     <button class="step" id="plus" title="+1">+</button>
   </div>
   <div class="controls">
-    <button class="tap" id="tap"><span data-i18n="tap">TAP</span><kbd>T</kbd></button>
+    <button class="tap" id="tap" title="Tap tempo: Space или T"><span data-i18n="tap">TAP</span><kbd>Space</kbd></button>
     <button id="metro"><span data-i18n="metro">Метроном</span><kbd>M</kbd></button>
     <select id="sig" title="Time signature">
-      <option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option>
-      <option value="5">5/4</option><option value="6">6/8</option><option value="7">7/8</option>
+      <option value="2/4">2/4</option><option value="3/4">3/4</option><option value="4/4" selected>4/4</option>
+      <option value="5/4">5/4</option><option value="6/8">6/8</option><option value="7/8">7/8</option>
     </select>
     <div class="seg" id="unit">
       <button data-u="ms" class="on">ms</button><button data-u="s">s</button><button data-u="hz">Hz</button>
     </div>
   </div>
   <div class="quick" id="quick"></div>
+  <div class="tapnote" data-i18n="tapHint">Пробел (Space) или T — задать темп тапом</div>
 </div>
 
-<section class="card">
-  <div class="card-head">
-    <h2 data-i18n="reverb">Реверб</h2>
-    <span class="hint" data-i18n="presetHint">пресеты считаются от BPM</span>
-  </div>
-  <div class="presets" id="presets"></div>
+<div class="tabs" role="tablist">
+  <button class="tab on" data-tab="main" role="tab">Notes / Reverb</button>
+  <button class="tab" data-tab="comp" role="tab">Compressor</button>
+</div>
 
-  <div class="io">
-    <label data-i18n="predelay">Pre-delay</label>
-    <select id="predelay"></select>
-  </div>
-  <div class="io" style="margin-top:12px">
-    <label data-i18n="decay">Decay</label>
-    <select id="decay"></select>
-  </div>
-</section>
+<div id="tab-main">
+  <section class="card">
+    <div class="card-head">
+      <h2 data-i18n="reverb">Реверб</h2>
+      <span class="hint" data-i18n="presetHint">пресеты считаются от BPM</span>
+    </div>
+    <div class="presets" id="presets"></div>
 
-<section class="card">
-  <div class="card-head">
-    <h2 data-i18n="notes">Длительности</h2>
-    <span class="hint" data-i18n="copyHint">клик — копировать</span>
-  </div>
-  <div class="tbl" id="notes"></div>
-</section>
+    <div class="io">
+      <label data-i18n="predelay">Pre-delay</label>
+      <select id="predelay"></select>
+    </div>
+    <div class="io" style="margin-top:12px">
+      <label data-i18n="decay">Decay</label>
+      <select id="decay"></select>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 data-i18n="notes">Длительности</h2>
+      <span class="hint" data-i18n="copyHint">клик — копировать</span>
+    </div>
+    <div class="tbl" id="notes"></div>
+  </section>
+</div>
+
+<div id="tab-comp" hidden>
+  <section class="card">
+    <div class="context">
+      <span class="ctxlabel" data-i18n="cMode">режим</span>
+      <div class="seg" id="cmode"></div>
+      <span class="ctxlabel" data-i18n="cGenre">жанр</span>
+      <div class="chips" id="cgenre"></div>
+      <div class="modehint" id="cmodehint"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 data-i18n="cTimings">Рабочие длительности</h2>
+      <span class="hint" data-i18n="cTimingHint">ms при текущем BPM · клик — копировать</span>
+    </div>
+    <div class="tbl" id="ctiming"></div>
+    <div class="barline num" id="cbarline"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 data-i18n="cPresets">Пресеты по источнику</h2>
+      <span class="hint" data-i18n="cPresetHint">живые значения от BPM, режима и жанра</span>
+    </div>
+    <div class="presets" id="cpresets"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 data-i18n="cSidechain">Sidechain от кика</h2>
+      <span class="hint" data-i18n="cScHint">duck баса и пэдов от бочки</span>
+    </div>
+    <div class="sc" id="csc"></div>
+    <div class="schint" data-i18n="cHelp">Кик — в детектор, бас и пэды — в цепь. Release не длиннее 1/4, иначе возврат слышно как провал.</div>
+  </section>
+</div>
 
 <div class="foot">
   <div class="num" id="msPerBeat"></div>
@@ -234,12 +339,15 @@
 <div class="toast" id="toast"></div>
 
 <script src="lib.js"></script>
+<script src="compressor-lib.js"></script>
 <script>
 (() => {
   'use strict';
 
   const L = window.BPMLib;
+  const C = window.CompLib;
   const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
   const store = {
     get(k, d) { try { const v = localStorage.getItem('bpmtool.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem('bpmtool.' + k, JSON.stringify(v)); } catch {} }
@@ -249,9 +357,10 @@
   // ---------- i18n ----------
   const I18N = {
     ru: {
-      title: 'BPM → ms · реверб',
+      title: 'BPM → ms · реверб · компрессор',
       tagline: 'bpm → ms · реверб',
       tap: 'TAP', metro: 'Метроном', stop: 'Стоп',
+      tapHint: 'Пробел (Space) или T — задать темп тапом',
       reverb: 'Реверб', presetHint: 'пресеты считаются от BPM',
       predelay: 'Pre-delay', decay: 'Decay',
       notes: 'Длительности', copyHint: 'клик — копировать',
@@ -264,12 +373,28 @@
       bpmHint: 'Тяните влево-вправо, ⇧ — десятками',
       keysHelp: 'Space / T — tap · M — метроном · ↑↓ — BPM ±1 · ⇧+↑↓ — ±10',
       credit: '© 2026 Иван Жуковин',
-      langLabel: 'EN', themeLabel: 'Сменить тему', shareTitle: 'Скопировать ссылку'
+      langLabel: 'EN', themeLabel: 'Сменить тему', shareTitle: 'Скопировать ссылку',
+      cMode: 'режим', cGenre: 'жанр',
+      cTimings: 'Рабочие длительности', cTimingHint: 'ms при текущем BPM · клик — копировать',
+      cNote: 'нота',
+      cPresets: 'Пресеты по источнику', cPresetHint: 'живые значения от BPM, режима и жанра',
+      cSidechain: 'Sidechain от кика', cScHint: 'duck баса и пэдов от бочки',
+      cScPre: 'до удара', cScHold: 'держать', cScRelease: 'release',
+      cScLook: 'lookahead', cScDepth: 'глубина', cDetector: 'детектор',
+      cHelp: 'Кик — в детектор, бас и пэды — в цепь. Release не длиннее 1/4, иначе возврат слышно как провал.',
+      cModeHints: {
+        track: 'инструменты и вокал по отдельности',
+        bus: 'параллель / джамп-шина: быстрее, злее, выше ratio',
+        master: 'прозрачный мастер: медленно, 1–2 дБ'
+      },
+      cBeat: v => `1 доля = ${v} ms`,
+      cBar: v => `1 такт = ${v} ms`
     },
     en: {
-      title: 'BPM → ms · reverb',
+      title: 'BPM → ms · reverb · compressor',
       tagline: 'bpm → ms · reverb',
       tap: 'TAP', metro: 'Metronome', stop: 'Stop',
+      tapHint: 'Space or T — tap the tempo',
       reverb: 'Reverb', presetHint: 'presets follow BPM',
       predelay: 'Pre-delay', decay: 'Decay',
       notes: 'Note values', copyHint: 'click to copy',
@@ -282,25 +407,54 @@
       bpmHint: 'Drag left-right, ⇧ for steps of 10',
       keysHelp: 'Space / T — tap · M — metronome · ↑↓ — BPM ±1 · ⇧+↑↓ — ±10',
       credit: '© 2026 Ivan Zhukovin',
-      langLabel: 'RU', themeLabel: 'Toggle theme', shareTitle: 'Copy link'
+      langLabel: 'RU', themeLabel: 'Toggle theme', shareTitle: 'Copy link',
+      cMode: 'mode', cGenre: 'genre',
+      cTimings: 'Working note values', cTimingHint: 'ms at current BPM · click to copy',
+      cNote: 'note',
+      cPresets: 'Source presets', cPresetHint: 'live values from BPM, mode and genre',
+      cSidechain: 'Kick sidechain', cScHint: 'duck bass and pads from the kick',
+      cScPre: 'pre', cScHold: 'hold', cScRelease: 'release',
+      cScLook: 'lookahead', cScDepth: 'depth', cDetector: 'detector',
+      cHelp: 'Kick into the detector, bass and pads into the chain. Keep release at 1/4 or shorter, otherwise the return sounds like a hole.',
+      cModeHints: {
+        track: 'individual instruments and vocals',
+        bus: 'parallel / jump bus: faster, harder, higher ratio',
+        master: 'transparent master: slow, 1–2 dB'
+      },
+      cBeat: v => `1 beat = ${v} ms`,
+      cBar: v => `1 bar = ${v} ms`
     }
   };
 
-  // ---------- URL state ----------
+  const T = k => I18N[lang][k];
+
+  // ---------- state from URL / storage ----------
   const params = new URLSearchParams(location.search);
-  const sigs = [2, 3, 4, 5, 6, 7];
+  const SIGS = ['2/4', '3/4', '4/4', '5/4', '6/8', '7/8'];
+  const normSig = v => {
+    if (SIGS.includes(v)) return v;
+    if (v && /^\d+$/.test(v) && SIGS.includes(v + '/4')) return v + '/4';
+    return null;
+  };
+  const MODE_IDS = C.MODES.map(m => m.id);
+  const GENRE_IDS = C.GENRES.map(g => g.id);
+
   let lang = params.get('lang') || store.get('lang', (navigator.language || 'ru').startsWith('ru') ? 'ru' : 'en');
   if (!I18N[lang]) lang = 'ru';
   let bpm = clamp(parseFloat(params.get('bpm')) || parseFloat(store.get('bpm', 120)) || 120, 20, 400);
-  let sigUrl = parseInt(params.get('sig'), 10);
-  let beatsPerBar = sigs.includes(sigUrl) ? sigUrl : (sigs.includes(store.get('sig', 4)) ? store.get('sig', 4) : 4);
+  let sig = normSig(params.get('sig')) || normSig(store.get('sig', '4/4')) || '4/4';
   let unit = store.get('unit', 'ms');
   let theme = store.get('theme', null);
+  let tab = location.hash === '#comp' || store.get('tab', 'main') === 'comp' ? 'comp' : 'main';
+  if (location.hash === '#main') tab = 'main';
+  let cmode = MODE_IDS.includes(params.get('mode')) ? params.get('mode')
+    : (MODE_IDS.includes(store.get('cmode', 'track')) ? store.get('cmode', 'track') : 'track');
+  let cgenre = GENRE_IDS.includes(params.get('genre')) ? params.get('genre')
+    : (GENRE_IDS.includes(store.get('cgenre', 'pop')) ? store.get('cgenre', 'pop') : 'pop');
 
-  const T = k => I18N[lang][k];
   const { NOTES, MODS } = L;
   const qMs = q => L.qMs(q, bpm);
-  const barMs = () => L.barMs(bpm, beatsPerBar);
+  const barMs = () => L.barMs(bpm, sig);
   const { fmtMs, fmtS, fmtHz } = L;
 
   const alt = v => unit === 's' ? `${fmtMs(v)} ms` : `${fmtS(v)} s`;
@@ -324,15 +478,17 @@
       urlPending = false;
       const p = new URLSearchParams();
       p.set('bpm', bpm);
-      p.set('sig', beatsPerBar);
+      p.set('sig', sig);
       p.set('lang', lang);
-      try { history.replaceState(null, '', location.pathname + '?' + p.toString()); } catch {}
+      if (tab === 'comp') { p.set('mode', cmode); p.set('genre', cgenre); }
+      const hash = tab === 'comp' ? '#comp' : '';
+      try { history.replaceState(null, '', location.pathname + '?' + p.toString() + hash); } catch {}
     };
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else run();
   }
 
-  // ---------- presets ----------
-  function renderPresets() {
+  // ---------- reverb ----------
+  function renderReverbPresets() {
     const bm = barMs();
     $('#presets').innerHTML = PRESETS.map(p => {
       const ms = bm * p.bars, pd = qMs(p.pd);
@@ -347,7 +503,24 @@
     }).join('');
   }
 
-  // ---------- note table ----------
+  const pdSel = $('#predelay'), dcSel = $('#decay');
+  const PD = NOTES.filter(n => n.q <= 1);
+  const DC = [
+    { label: '1/8', q: 0.5 }, { label: '1/4', q: 1 }, { label: '1/2', q: 2 },
+    { label: () => T('bars')[1], q: () => L.barQ(sig) },
+    { label: () => T('bars')[2], q: () => L.barQ(sig) * 2 }
+  ];
+  const fillSelect = (sel, list, prev) => {
+    sel.innerHTML = list.map((o, i) => `<option value="${i}">${typeof o.label === 'function' ? o.label() : o.label}</option>`).join('');
+    sel.value = String(clamp(prev, 0, list.length - 1));
+  };
+  function renderReverb() {
+    const prev = +dcSel.value;
+    fillSelect(dcSel, DC, isNaN(prev) ? 3 : prev);
+    renderReverbPresets();
+  }
+
+  // ---------- notes ----------
   function renderNotes() {
     let html = '<div class="h"></div>' + MODS.map(m => `<div class="h">${T(m.key)}</div>`).join('');
     for (const n of NOTES) {
@@ -368,23 +541,81 @@
       `<button data-bpm="${v}" class="${Math.abs(bpm - v) < 0.05 ? 'on' : ''}">${v}</button>`).join('');
   }
 
-  // ---------- reverb selects ----------
-  const pdSel = $('#predelay'), dcSel = $('#decay');
-  const PD = NOTES.filter(n => n.q <= 1);
-  const DC = [
-    { label: '1/8', q: 0.5 }, { label: '1/4', q: 1 }, { label: '1/2', q: 2 },
-    { label: () => T('bars')[1], q: () => beatsPerBar },
-    { label: () => T('bars')[2], q: () => beatsPerBar * 2 }
-  ];
-  const fillSelect = (sel, list, prev) => {
-    sel.innerHTML = list.map((o, i) => `<option value="${i}">${typeof o.label === 'function' ? o.label() : o.label}</option>`).join('');
-    sel.value = String(clamp(prev, 0, list.length - 1));
-  };
+  // ---------- compressor ----------
+  const fmtAtk = v => String(Math.round(v * 10) / 10);
+  const fmtRel = v => v >= 100 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
+  const fmtRatio = v => String(Math.round(v * 10) / 10);
+  const fmtDepth = v => (Math.round(v * 10) / 10).toFixed(1);
+  const fmtTiming = v => v >= 1000 ? String(Math.round(v)) : v >= 100 ? String(Math.round(v * 10) / 10) : v.toFixed(2);
 
-  function renderReverb() {
-    const prev = +dcSel.value;
-    fillSelect(dcSel, DC, isNaN(prev) ? 3 : prev);
-    renderPresets();
+  function renderCompContext() {
+    $('#cmode').innerHTML = C.MODES.map(m =>
+      `<button data-mode="${m.id}" class="${m.id === cmode ? 'on' : ''}">${m[lang]}</button>`).join('');
+    $('#cgenre').innerHTML = C.GENRES.map(g =>
+      `<button class="chip ${g.id === cgenre ? 'on' : ''}" data-genre="${g.id}">${g[lang]}</button>`).join('');
+    $('#cmodehint').textContent = T('cModeHints')[cmode];
+  }
+
+  function renderCompTiming() {
+    let html = `<div class="h">${T('cNote')}</div>` + C.MODS.map(m => `<div class="h">${T(m.key)}</div>`).join('');
+    for (const q of C.TIMING_NOTES) {
+      html += `<div class="rl">${C.noteLabel(q)}</div>`;
+      for (const m of C.MODS) {
+        const ms = L.qMs(q * m.mul, bpm);
+        html += `<div class="cell" data-copy="${fmtTiming(ms)}" title="${C.noteLabel(q)} ${T(m.key)} = ${fmtMs(ms)} ms">
+          <div class="p num">${fmtTiming(ms)}</div></div>`;
+      }
+    }
+    $('#ctiming').innerHTML = html;
+    const beat = fmtTiming(L.qMs(1, bpm)), bar = fmtTiming(L.barMs(bpm, sig));
+    $('#cbarline').innerHTML =
+      `<span data-copy="${beat}">${T('cBeat')(beat)}</span> · <span data-copy="${bar}">${T('cBar')(bar)}</span>`;
+  }
+
+  function renderCompPresets() {
+    $('#cpresets').innerHTML = C.GROUPS.map(g => {
+      const p = C.buildPreset(g.id, cgenre, cmode, bpm);
+      return `<article class="preset">
+        <div class="phead"><span class="nm">${g[lang]}</span><span class="tag num">${cmode}</span></div>
+        <div class="vals">
+          <div class="v" role="button" tabindex="0" data-copy="${fmtAtk(p.attack)}" title="attack">
+            <span class="k">attack</span>
+            <span class="p num">${fmtAtk(p.attack)}<small>ms</small></span>
+            <span class="n">&nbsp;</span>
+          </div>
+          <div class="v" role="button" tabindex="0" data-copy="${fmtRel(p.releaseMs)}" title="release">
+            <span class="k">release</span>
+            <span class="p num">${fmtRel(p.releaseMs)}<small>ms</small></span>
+            <span class="n num">${C.noteLabel(p.releaseQ)}</span>
+          </div>
+          <div class="v" role="button" tabindex="0" data-copy="${fmtRatio(p.ratio)}" title="ratio">
+            <span class="k">ratio</span>
+            <span class="p num">${fmtRatio(p.ratio)}<small>:1</small></span>
+            <span class="n">&nbsp;</span>
+          </div>
+        </div>
+        <div class="meta num">
+          <span data-copy="${p.thr[0]}…${p.thr[1]}" title="threshold">threshold ${p.thr[0]}…${p.thr[1]} dB</span>
+          <span data-copy="${p.knee}" title="knee">knee ${p.knee} dB</span>
+        </div>
+        <p class="why">${p.why[lang]}</p>
+      </article>`;
+    }).join('');
+  }
+
+  function renderCompSidechain() {
+    const s = C.buildSidechain(cgenre, cmode, bpm);
+    const cell = (k, value, u, note, copy) => `<div class="scv" role="button" tabindex="0" data-copy="${copy}" title="${k}">
+      <span class="k">${k}</span>
+      <span class="p num">${value}<small>${u}</small></span>
+      <span class="n num">${note || '&nbsp;'}</span>
+    </div>`;
+    $('#csc').innerHTML =
+      cell(T('cScPre'), fmtTiming(s.preMs), 'ms', C.noteLabel(s.preQ), fmtTiming(s.preMs)) +
+      cell(T('cScHold'), fmtTiming(s.holdMs), 'ms', C.noteLabel(s.holdQ), fmtTiming(s.holdMs)) +
+      cell(T('cScRelease'), fmtTiming(s.relMs), 'ms', C.noteLabel(s.relQ), fmtTiming(s.relMs)) +
+      cell(T('cScLook'), String(s.look), 'ms', T('cDetector'), String(s.look)) +
+      cell(T('cScDepth'), fmtDepth(s.depth), 'dB', '&nbsp;', fmtDepth(s.depth));
   }
 
   // ---------- bpm ----------
@@ -396,7 +627,8 @@
     bpm = clamp(Math.round(v * 10) / 10, 20, 400);
     bpmInput.value = bpm; fitBpm();
     if (save) store.set('bpm', bpm);
-    renderNotes(); renderPresets(); renderQuick();
+    renderNotes(); renderReverbPresets(); renderQuick();
+    renderCompTiming(); renderCompPresets(); renderCompSidechain();
     if (save) syncUrl();
   }
   bpmInput.addEventListener('input', () => {
@@ -404,7 +636,9 @@
     fitBpm();
     if (v > 0) {
       bpm = clamp(v, 20, 400); store.set('bpm', bpm);
-      renderNotes(); renderPresets(); renderQuick(); syncUrl();
+      renderNotes(); renderReverbPresets(); renderQuick();
+      renderCompTiming(); renderCompPresets(); renderCompSidechain();
+      syncUrl();
     }
   });
   bpmInput.addEventListener('change', () => setBpm(parseFloat(bpmInput.value) || bpm));
@@ -438,11 +672,11 @@
     if (b) setBpm(parseFloat(b.dataset.bpm));
   });
 
-  $('#sig').value = String(beatsPerBar);
+  $('#sig').value = sig;
   $('#sig').addEventListener('change', e => {
-    beatsPerBar = parseInt(e.target.value, 10);
-    store.set('sig', beatsPerBar);
-    renderNotes(); renderReverb(); syncUrl();
+    sig = e.target.value;
+    store.set('sig', sig);
+    renderNotes(); renderReverb(); renderCompTiming(); syncUrl();
   });
 
   document.querySelectorAll('#unit button').forEach(b => b.addEventListener('click', () => {
@@ -450,6 +684,32 @@
     document.querySelectorAll('#unit button').forEach(x => x.classList.toggle('on', x === b));
     store.set('unit', unit); renderNotes();
   }));
+
+  // compressor controls
+  $('#cmode').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]');
+    if (!b) return;
+    cmode = b.dataset.mode;
+    store.set('cmode', cmode);
+    renderCompContext(); renderCompPresets(); renderCompSidechain(); syncUrl();
+  });
+  $('#cgenre').addEventListener('click', e => {
+    const b = e.target.closest('[data-genre]');
+    if (!b) return;
+    cgenre = b.dataset.genre;
+    store.set('cgenre', cgenre);
+    renderCompContext(); renderCompPresets(); renderCompSidechain(); syncUrl();
+  });
+
+  // ---------- tabs ----------
+  function setTab(name, save = true) {
+    tab = name === 'comp' ? 'comp' : 'main';
+    $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('#tab-main').hidden = tab !== 'main';
+    $('#tab-comp').hidden = tab !== 'comp';
+    if (save) { store.set('tab', tab); syncUrl(); }
+  }
+  $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
   // ---------- tap / metronome ----------
   let taps = [];
@@ -475,7 +735,7 @@
   const metroBtn = $('#metro');
   function tick(time) {
     const ctx = metro.ctx, o = ctx.createOscillator(), g = ctx.createGain();
-    const acc = metro.beat % beatsPerBar === 0;
+    const acc = metro.beat % Math.max(1, Math.round(L.barQ(sig))) === 0;
     o.type = 'square';
     o.frequency.value = acc ? 1800 : 1200;
     g.gain.setValueAtTime(0.0001, time);
@@ -567,6 +827,7 @@
       if (typeof T(k) === 'string') el.textContent = T(k);
     });
     renderMetroBtn(); renderNotes(); renderReverb(); renderQuick();
+    renderCompContext(); renderCompTiming(); renderCompPresets(); renderCompSidechain();
   }
   $('#lang').addEventListener('click', () => {
     lang = lang === 'ru' ? 'en' : 'ru';
@@ -576,7 +837,14 @@
 
   // ---------- keyboard ----------
   document.addEventListener('keydown', e => {
-    const tag = (e.target.tagName || '').toLowerCase();
+    const target = e.target;
+    // копирование с клавиатуры на плитках (role=button)
+    if (target.closest && target.closest('[data-copy]') && (e.key === 'Enter' || e.code === 'Space')) {
+      e.preventDefault();
+      copy(target.closest('[data-copy]').dataset.copy);
+      return;
+    }
+    const tag = (target.tagName || '').toLowerCase();
     const typing = tag === 'input' || tag === 'select' || tag === 'textarea';
     const step = e.shiftKey ? 10 : 1;
     if (e.key === 'ArrowUp' && !typing) { e.preventDefault(); setBpm(bpm + step); }
@@ -591,10 +859,11 @@
   applyTheme(theme, false);
   fillSelect(pdSel, PD, 2);
   fillSelect(dcSel, DC, 3);
-  $('#sig').value = String(beatsPerBar);
+  $('#sig').value = sig;
   bpmInput.value = bpm; fitBpm();
   renderNotes(); renderReverb();
   renderLang();
+  setTab(tab, false);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

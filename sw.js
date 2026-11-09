@@ -1,8 +1,9 @@
-const CACHE = 'bpmtool-v13';
+const CACHE = 'bpmtool-v15';
 const FILES = [
   './',
   './index.html',
   './lib.js',
+  './compressor-lib.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-180.png',

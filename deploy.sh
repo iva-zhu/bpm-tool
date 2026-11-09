@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 SERVER="${SERVER:-ivan@zhukovin.ru}"
 PORT="${PORT:-1103}"
 TARGET="${TARGET:-/var/www/zhukovin/bpm}"
-FILES=(index.html lib.js sw.js manifest.webmanifest icon.svg icon-180.png icon-192.png icon-512.png og.png)
+FILES=(index.html lib.js compressor-lib.js sw.js manifest.webmanifest icon.svg icon-180.png icon-192.png icon-512.png og.png)
 
 # 1. bump cache version
 ver=$(grep -oE "bpmtool-v[0-9]+" sw.js | grep -oE "[0-9]+$")

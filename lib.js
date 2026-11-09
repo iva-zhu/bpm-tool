@@ -24,11 +24,18 @@
   ];
 
   const qMs = (q, bpm) => q * 60000 / bpm;
-  const barMs = (bpm, beatsPerBar) => 60000 / bpm * beatsPerBar;
+
+  // размер такта: "6/8" → 3 четверти, "7/8" → 3.5; число → столько четвертей
+  const barQ = sig => {
+    if (typeof sig === 'number') return sig;
+    const [n, d] = String(sig).split('/').map(Number);
+    return (n || 4) * 4 / (d || 4);
+  };
+  const barMs = (bpm, sig) => qMs(barQ(sig), bpm);
 
   const fmtMs = v => v.toFixed(v >= 1000 ? 1 : 2);
   const fmtS = v => (v / 1000).toFixed(v >= 10000 ? 2 : 3);
   const fmtHz = v => v >= 100 ? v.toFixed(1) : v >= 10 ? v.toFixed(2) : v.toFixed(3);
 
-  return { NOTES, MODS, qMs, barMs, fmtMs, fmtS, fmtHz };
+  return { NOTES, MODS, qMs, barQ, barMs, fmtMs, fmtS, fmtHz };
 });
