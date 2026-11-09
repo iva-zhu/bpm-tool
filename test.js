@@ -58,8 +58,6 @@ eq('fmtHz 125', L.fmtHz(125), '125.0');
 eq('NOTES count', L.NOTES.length, 8);
 eq('MODS count', L.MODS.length, 3);
 
-console.log(`ok — ${ok} проверок`);
-
 // --- модуль компрессора (compressor-lib.js) ---
 const C = require('./compressor-lib.js');
 const kick = C.buildPreset('kick', 'pop', 'track', 120);
