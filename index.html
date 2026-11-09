@@ -95,13 +95,6 @@
   .quick button.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold)}
   .quick .cap{font-size:11.5px;color:var(--dim2);align-self:center;margin-right:2px}
 
-  /* ---------- tabs ---------- */
-  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:16px}
-  .tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;
-    padding:9px 2px;margin-right:26px;color:var(--dim);font-size:14.5px}
-  .tab:hover{color:var(--gold-hi);border-color:transparent}
-  .tab.on{color:var(--gold);border-bottom-color:var(--gold)}
-
   /* ---------- cards ---------- */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;margin-bottom:16px}
   .card[hidden]{display:none}
@@ -204,12 +197,7 @@
   <div class="quick" id="quick"></div>
 </div>
 
-<div class="tabs" role="tablist">
-  <button class="tab on" data-tab="reverb" role="tab" data-i18n="reverb">Реверб</button>
-  <button class="tab" data-tab="notes" role="tab" data-i18n="notes">Длительности</button>
-</div>
-
-<section class="card" id="tab-reverb">
+<section class="card">
   <div class="card-head">
     <h2 data-i18n="reverb">Реверб</h2>
     <span class="hint" data-i18n="presetHint">пресеты считаются от BPM</span>
@@ -226,7 +214,7 @@
   </div>
 </section>
 
-<section class="card" id="tab-notes" hidden>
+<section class="card">
   <div class="card-head">
     <h2 data-i18n="notes">Длительности</h2>
     <span class="hint" data-i18n="copyHint">клик — копировать</span>
@@ -274,7 +262,7 @@
       copied: 'скопировано', linkCopied: 'ссылка скопирована',
       quick: 'быстрый темп',
       bpmHint: 'Тяните влево-вправо, ⇧ — десятками',
-      keysHelp: 'T — tap · M — метроном · ↑↓ — BPM ±1 · ⇧+↑↓ — ±10 · 1/2 — вкладки',
+      keysHelp: 'Space / T — tap · M — метроном · ↑↓ — BPM ±1 · ⇧+↑↓ — ±10',
       credit: '© 2026 Иван Жуковин',
       langLabel: 'EN', themeLabel: 'Сменить тему', shareTitle: 'Скопировать ссылку'
     },
@@ -292,7 +280,7 @@
       copied: 'copied', linkCopied: 'link copied',
       quick: 'quick tempo',
       bpmHint: 'Drag left-right, ⇧ for steps of 10',
-      keysHelp: 'T — tap · M — metronome · ↑↓ — BPM ±1 · ⇧+↑↓ — ±10 · 1/2 — tabs',
+      keysHelp: 'Space / T — tap · M — metronome · ↑↓ — BPM ±1 · ⇧+↑↓ — ±10',
       credit: '© 2026 Ivan Zhukovin',
       langLabel: 'RU', themeLabel: 'Toggle theme', shareTitle: 'Copy link'
     }
@@ -301,7 +289,6 @@
   // ---------- URL state ----------
   const params = new URLSearchParams(location.search);
   const sigs = [2, 3, 4, 5, 6, 7];
-  const hashTab = location.hash.replace('#', '');
   let lang = params.get('lang') || store.get('lang', (navigator.language || 'ru').startsWith('ru') ? 'ru' : 'en');
   if (!I18N[lang]) lang = 'ru';
   let bpm = clamp(parseFloat(params.get('bpm')) || parseFloat(store.get('bpm', 120)) || 120, 20, 400);
@@ -309,7 +296,6 @@
   let beatsPerBar = sigs.includes(sigUrl) ? sigUrl : (sigs.includes(store.get('sig', 4)) ? store.get('sig', 4) : 4);
   let unit = store.get('unit', 'ms');
   let theme = store.get('theme', null);
-  let tab = hashTab === 'notes' ? 'notes' : 'reverb';
 
   const T = k => I18N[lang][k];
   const { NOTES, MODS } = L;
@@ -340,8 +326,7 @@
       p.set('bpm', bpm);
       p.set('sig', beatsPerBar);
       p.set('lang', lang);
-      const hash = tab === 'notes' ? '#notes' : '';
-      try { history.replaceState(null, '', location.pathname + '?' + p.toString() + hash); } catch {}
+      try { history.replaceState(null, '', location.pathname + '?' + p.toString()); } catch {}
     };
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else run();
   }
@@ -465,17 +450,6 @@
     document.querySelectorAll('#unit button').forEach(x => x.classList.toggle('on', x === b));
     store.set('unit', unit); renderNotes();
   }));
-
-  // ---------- tabs ----------
-  function setTab(name) {
-    tab = name === 'notes' ? 'notes' : 'reverb';
-    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    $('#tab-reverb').hidden = tab !== 'reverb';
-    $('#tab-notes').hidden = tab !== 'notes';
-    store.set('tab', tab);
-    syncUrl();
-  }
-  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
   // ---------- tap / metronome ----------
   let taps = [];
@@ -607,10 +581,9 @@
     const step = e.shiftKey ? 10 : 1;
     if (e.key === 'ArrowUp' && !typing) { e.preventDefault(); setBpm(bpm + step); }
     else if (e.key === 'ArrowDown' && !typing) { e.preventDefault(); setBpm(bpm - step); }
+    else if (!typing && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); tap(); }
     else if (!typing && /^[tTтТ]$/.test(e.key)) tap();
     else if (!typing && /^[mMьЬ]$/.test(e.key)) metro.playing ? stopMetro() : startMetro();
-    else if (!typing && e.key === '1') setTab('reverb');
-    else if (!typing && e.key === '2') setTab('notes');
   });
 
   // ---------- init ----------
@@ -622,7 +595,6 @@
   bpmInput.value = bpm; fitBpm();
   renderNotes(); renderReverb();
   renderLang();
-  setTab(tab);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
