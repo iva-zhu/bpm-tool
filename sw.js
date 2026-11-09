@@ -1,4 +1,4 @@
-const CACHE = 'bpmtool-v7';
+const CACHE = 'bpmtool-v8';
 const FILES = [
   './',
   './index.html',

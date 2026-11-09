@@ -126,7 +126,7 @@
 
   .io{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
   .io label{font-size:14px;color:var(--dim);min-width:82px}
-  .io select{flex:1;min-width:140px}
+  .io select{flex:0 1 400px;max-width:400px;min-width:140px}
 
   /* ---------- note table ---------- */
   .tbl{display:grid;grid-template-columns:66px repeat(3,1fr);gap:7px}
@@ -153,6 +153,7 @@
   @media(max-width:760px){
     body{padding:12px 12px calc(22px + env(safe-area-inset-bottom));font-size:15px}
     .presets{grid-template-columns:1fr 1fr;gap:10px}
+    .io select{flex:1;max-width:none}
     .bpmwrap input{font-size:42px}
     .controls{width:100%;margin-left:0}
     .tbl{grid-template-columns:56px repeat(3,1fr);gap:6px}
