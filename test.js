@@ -59,3 +59,21 @@ eq('NOTES count', L.NOTES.length, 8);
 eq('MODS count', L.MODS.length, 3);
 
 console.log(`ok — ${ok} проверок`);
+
+// --- модуль компрессора (compressor-lib.js) ---
+const C = require('./compressor-lib.js');
+const kick = C.buildPreset('kick', 'pop', 'track', 120);
+eq('comp kick pop/track attack', kick.attack, 8);
+eq('comp kick pop/track release ms', kick.releaseMs, 250);
+eq('comp kick pop/track ratio', kick.ratio, 3.5);
+const vocal = C.buildPreset('vocal', 'pop', 'track', 120);
+eq('comp vocal attack', vocal.attack, 15);
+eq('comp vocal releaseQ', vocal.releaseQ, 0.125);
+const sc = C.buildSidechain('pop', 'track', 120);
+eq('comp sidechain pre', sc.preMs, 15.625);
+eq('comp sidechain hold', sc.holdMs, 125);
+eq('comp sidechain release', sc.relMs, 250);
+eq('comp barQ 6/8', C.barQ('6/8'), 3);
+eq('comp groups', C.GROUPS.length, 10);
+eq('comp genres', C.GENRES.length, 5);
+console.log(`ok — ${ok} проверок (с компрессором)`);
