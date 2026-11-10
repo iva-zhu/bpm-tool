@@ -445,8 +445,8 @@
   let sig = normSig(params.get('sig')) || normSig(store.get('sig', '4/4')) || '4/4';
   let unit = store.get('unit', 'ms');
   let theme = store.get('theme', null);
-  let tab = location.hash === '#comp' || store.get('tab', 'main') === 'comp' ? 'comp' : 'main';
-  if (location.hash === '#main') tab = 'main';
+  // вкладка не запоминается: всегда открывается Notes / Reverb (главное), компрессор — по клику
+  let tab = 'main';
   let cmode = MODE_IDS.includes(params.get('mode')) ? params.get('mode')
     : (MODE_IDS.includes(store.get('cmode', 'track')) ? store.get('cmode', 'track') : 'track');
   let cgenre = GENRE_IDS.includes(params.get('genre')) ? params.get('genre')
@@ -481,8 +481,7 @@
       p.set('sig', sig);
       p.set('lang', lang);
       if (tab === 'comp') { p.set('mode', cmode); p.set('genre', cgenre); }
-      const hash = tab === 'comp' ? '#comp' : '';
-      try { history.replaceState(null, '', location.pathname + '?' + p.toString() + hash); } catch {}
+      try { history.replaceState(null, '', location.pathname + '?' + p.toString()); } catch {}
     };
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else run();
   }
@@ -707,7 +706,7 @@
     $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     $('#tab-main').hidden = tab !== 'main';
     $('#tab-comp').hidden = tab !== 'comp';
-    if (save) { store.set('tab', tab); syncUrl(); }
+    if (save) syncUrl();
   }
   $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
@@ -864,6 +863,10 @@
   renderNotes(); renderReverb();
   renderLang();
   setTab(tab, false);
+  // старые ссылки вида /bpm/#comp больше не открывают компрессор — чистим hash
+  if (location.hash) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
